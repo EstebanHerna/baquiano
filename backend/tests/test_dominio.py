@@ -114,3 +114,12 @@ def test_guardrail_no_anonimiza_la_salida(monkeypatch):
     assert guardrail.aplicar("Llama a la Linea 195", "OUTPUT").texto == "Llama a la Linea 195"
     r = guardrail.aplicar("Mi celular es 3001234567", "INPUT")
     assert r.anonimizado and "{PHONE}" in r.texto
+
+
+def test_herramientas_segun_modo():
+    from baquiano.agent.herramientas import Contexto, construir
+    nombres = lambda h: {getattr(t, "tool_name", getattr(t, "__name__", "")) for t in h}
+    invitado = nombres(construir(Contexto(user_id=None, exp_id=None)))
+    assert "guiar_pagina" not in invitado and "abrir_expediente" not in invitado and "buscar_tramite" in invitado
+    con_cuenta = nombres(construir(Contexto(user_id="u", exp_id=None), con_enlace=True))
+    assert {"guiar_pagina", "abrir_expediente", "proponer_kit"} <= con_cuenta

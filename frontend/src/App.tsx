@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { FolderOpen, MessageCircle, Settings2 } from "lucide-react";
+import { BarChart3, FolderOpen, LogIn, MessageCircle, Settings2 } from "lucide-react";
+import { Hub } from "aws-amplify/utils";
 import { salir, usuarioActual } from "./auth";
 import Inicio from "./vistas/Inicio";
 import Acceso from "./vistas/Acceso";
@@ -7,6 +8,7 @@ import Conversacion from "./vistas/Conversacion";
 import Expedientes from "./vistas/Expedientes";
 import DetalleExpediente from "./vistas/DetalleExpediente";
 import Ajustes from "./vistas/Ajustes";
+import Impacto from "./vistas/Impacto";
 
 export type Vista =
   | { nombre: "inicio" }
@@ -14,7 +16,8 @@ export type Vista =
   | { nombre: "conversar"; expId?: string | null }
   | { nombre: "tramites" }
   | { nombre: "tramite"; expId: string }
-  | { nombre: "ajustes" };
+  | { nombre: "ajustes" }
+  | { nombre: "impacto" };
 
 const TAMANOS = ["normal", "grande", "muy-grande"] as const;
 export type Tamano = (typeof TAMANOS)[number];
@@ -39,6 +42,15 @@ export default function App() {
       setCorreo(c);
       if (c) setVista({ nombre: "tramites" });
       setCargando(false);
+    });
+    // Regreso del inicio de sesion con Google.
+    return Hub.listen("auth", ({ payload }) => {
+      if (payload.event === "signInWithRedirect" || payload.event === "signedIn") {
+        usuarioActual().then((c) => {
+          setCorreo(c);
+          if (c) setVista({ nombre: "tramites" });
+        });
+      }
     });
   }, []);
 
@@ -75,6 +87,7 @@ export default function App() {
   const nav = [
     { id: "conversar", etiqueta: "Conversar", icono: MessageCircle, v: { nombre: "conversar" } as Vista },
     ...(correo ? [{ id: "tramites", etiqueta: "Mis trámites", icono: FolderOpen, v: { nombre: "tramites" } as Vista }] : []),
+    { id: "impacto", etiqueta: "Impacto", icono: BarChart3, v: { nombre: "impacto" } as Vista },
     { id: "ajustes", etiqueta: "Ajustes", icono: Settings2, v: { nombre: "ajustes" } as Vista },
   ];
   const activa = vista.nombre === "tramite" ? "tramites" : vista.nombre;
@@ -104,8 +117,10 @@ export default function App() {
             </button>
           ))}
           {!correo && (
-            <button className="boton boton-secundario boton-pequeno" onClick={() => ir({ nombre: "acceso" })}>
-              Entrar
+            <button className="nav-item nav-entrar" aria-current={activa === "acceso" ? "page" : undefined}
+              onClick={() => ir({ nombre: "acceso" })}>
+              <LogIn aria-hidden="true" size={22} strokeWidth={2} />
+              <span>Entrar</span>
             </button>
           )}
         </nav>
@@ -119,6 +134,7 @@ export default function App() {
         )}
         {vista.nombre === "tramites" && correo && <Expedientes ir={ir} />}
         {vista.nombre === "tramite" && correo && <DetalleExpediente expId={vista.expId} ir={ir} />}
+        {vista.nombre === "impacto" && <Impacto ir={ir} />}
         {vista.nombre === "ajustes" && (
           <Ajustes
             correo={correo}

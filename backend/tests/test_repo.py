@@ -115,3 +115,34 @@ def test_inactivos(tabla):
     assert [i["expId"] for i in dynamo.expedientes_inactivos("9999")] == [exp_id]
     repo.cambiar_estado(exp_id, "eps", Estado.INACTIVO)
     assert dynamo.expedientes_inactivos("9999") == []
+
+
+def _evento(metodo, recurso, params, cuerpo):
+    import json as _json
+    return {"httpMethod": metodo, "resource": recurso, "pathParameters": params, "body": _json.dumps(cuerpo),
+            "headers": {}, "requestContext": {"authorizer": {"claims": {"sub": "ana", "email": "ana@example.com"}}}}
+
+
+def test_captura_libre_solo_en_modo_guia(tabla):
+    from baquiano.handlers import api
+    r = api.handler(_evento("POST", "/expedientes/{expId}/revisiones", {"expId": "libre"},
+                            {"llave": "uploads/ana/libre/x", "modo": "requisito", "reqId": "a"}), None)
+    assert r["statusCode"] == 400
+
+
+def test_captura_ajena_rechazada(tabla):
+    from baquiano.handlers import api
+    r = api.handler(_evento("POST", "/expedientes/{expId}/revisiones", {"expId": "libre"},
+                            {"llave": "uploads/beto/libre/x", "modo": "guia"}), None)
+    assert r["statusCode"] == 403
+
+
+def test_metricas_publicas_sin_datos_personales(tabla):
+    from baquiano.handlers import api
+    dynamo.Repo("ana").crear_expediente("eps", "Afiliacion EPS")
+    r = api.handler({"httpMethod": "GET", "resource": "/impacto", "headers": {}}, None)
+    import json as _json
+    cuerpo = _json.loads(r["body"])
+    assert r["statusCode"] == 200
+    assert "ana" not in r["body"]
+    assert cuerpo["metricas"][0]["iniciados"] == 1

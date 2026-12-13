@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { FolderOpen, Mic, MicOff, Send } from "lucide-react";
-import { conversar, verExpediente, type Mensaje } from "../api";
+import { FolderOpen, ImagePlus, Mic, MicOff, Send } from "lucide-react";
+import { conversar, subirDocumento, verExpediente, type Mensaje } from "../api";
 import Escuchar from "../componentes/Escuchar";
 import TarjetaPropuesta from "../componentes/TarjetaPropuesta";
 import type { Vista } from "../App";
@@ -9,7 +9,7 @@ const SUGERENCIAS = [
   "Me sacaron de la EPS y no sé qué hacer",
   "Quiero escribir un derecho de petición",
   "Mandé una petición y no me han respondido",
-  "No entiendo esta página del gobierno",
+  "No entiendo esta página del gobierno: https://www.sisben.gov.co",
 ];
 
 type Reconocedor = {
@@ -39,6 +39,7 @@ export default function Conversacion({ conCuenta, expIdInicial, lecturaFacil, ir
   const [error, setError] = useState("");
   const [dictando, setDictando] = useState(false);
   const reconocedor = useRef<Reconocedor | null>(null);
+  const archivoCaptura = useRef<HTMLInputElement>(null);
   const final = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLTextAreaElement>(null);
   const puedeDictar = typeof window !== "undefined" && !!crearReconocedor();
@@ -97,6 +98,32 @@ export default function Conversacion({ conCuenta, expIdInicial, lecturaFacil, ir
     }
   }
 
+  async function enviarCaptura(archivo?: File) {
+    if (!archivo || pensando) return;
+    if (archivoCaptura.current) archivoCaptura.current.value = "";
+    if (!archivo.type.startsWith("image/")) {
+      setError("Sube una imagen (foto o captura de pantalla) en JPG, PNG o WebP.");
+      return;
+    }
+    setError("");
+    const previos = mensajes;
+    const vista = URL.createObjectURL(archivo);
+    setMensajes([...previos, { rol: "usuario", texto: "Te comparto una captura de la página que no entiendo.", imagen: vista }]);
+    setPensando(true);
+    try {
+      const r = await subirDocumento(expId ?? "libre", archivo, "guia");
+      const texto = r.estado === "LISTO" && r.guia
+        ? `${r.guia}\n\nSi un campo te pide claves o datos bancarios, escríbelos solo tú, directamente en la página oficial.`
+        : r.motivo ?? "No pude leer esa imagen. Intenta con una captura más nítida.";
+      setMensajes((m) => [...m, { rol: "agente", texto }]);
+    } catch (e) {
+      setError((e as Error).message);
+      setMensajes(previos);
+    } finally {
+      setPensando(false);
+    }
+  }
+
   function dictar() {
     if (dictando) {
       reconocedor.current?.stop();
@@ -152,6 +179,7 @@ export default function Conversacion({ conCuenta, expIdInicial, lecturaFacil, ir
         {mensajes.map((m, i) => (
           <div key={i} className={`globo globo-${m.rol}`}>
             <span className="sr-only">{m.rol === "usuario" ? "Tú dijiste:" : "Baquiano dice:"}</span>
+            {m.imagen && <img src={m.imagen} alt="Captura de pantalla que compartiste" className="globo-imagen" />}
             <p className="globo-texto">{m.texto}</p>
             {m.rol === "agente" && (
               <div className="globo-acciones">
@@ -184,6 +212,22 @@ export default function Conversacion({ conCuenta, expIdInicial, lecturaFacil, ir
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={alTeclear}
           />
+          {conCuenta ? (
+            <>
+              <input ref={archivoCaptura} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+                id="captura" onChange={(e) => enviarCaptura(e.target.files?.[0])} />
+              <label htmlFor="captura" className="boton-redondo" title="Subir captura de una página del gobierno"
+                aria-label="Subir captura de una página del gobierno para que te la explique">
+                <ImagePlus aria-hidden="true" />
+              </label>
+            </>
+          ) : (
+            <button type="button" className="boton-redondo" aria-label="Subir captura de una página (requiere cuenta)"
+              title="Subir captura de una página (requiere cuenta)"
+              onClick={() => setError("Para explicarte una captura de pantalla necesitas una cuenta gratis. Así protegemos la imagen: se borra apenas la revisamos.")}>
+              <ImagePlus aria-hidden="true" />
+            </button>
+          )}
           {puedeDictar && (
             <button type="button" className={`boton-redondo ${dictando ? "activo" : ""}`} onClick={dictar}
               aria-pressed={dictando} aria-label={dictando ? "Dejar de dictar" : "Dictar con la voz"}>

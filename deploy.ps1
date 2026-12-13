@@ -5,6 +5,7 @@ param(
     [string]$Perfil = "baquiano",
     [string]$Remitente = "",
     [string]$CorreoAlertas = "",
+    [string]$GoogleClientId = "",
     [string]$Origenes = "",
     [string]$ModeloVision = "amazon.nova-lite-v1:0"
 )
@@ -15,6 +16,12 @@ if (-not $Origenes) {
     if (Test-Path "build\url-web.txt") { $Origenes = "$((Get-Content build\url-web.txt).Trim()),http://localhost:5173" }
 }
 Write-Host "Origenes permitidos: $Origenes"
+# El client id de Google se recuerda entre despliegues (no es secreto; el secreto va en Secrets Manager).
+New-Item -ItemType Directory -Force build | Out-Null
+if ($GoogleClientId) { Set-Content "build\google-client-id.txt" $GoogleClientId }
+elseif (Test-Path "build\google-client-id.txt") { $GoogleClientId = (Get-Content "build\google-client-id.txt").Trim() }
+if ($CorreoAlertas) { Set-Content "build\correo-alertas.txt" $CorreoAlertas }
+elseif (Test-Path "build\correo-alertas.txt") { $CorreoAlertas = (Get-Content "build\correo-alertas.txt").Trim() }
 
 Write-Host "1/6 Verificando sesion de AWS..."
 $cuenta = aws sts get-caller-identity --profile $Perfil --query Account --output text
@@ -45,6 +52,7 @@ $env:PATH = "$((Resolve-Path ..\.venv\Scripts).Path);$env:PATH"
 $ctx = @("-c", "origenes=$Origenes", "-c", "modeloVision=$ModeloVision")
 if ($Remitente) { $ctx += @("-c", "remitente=$Remitente") }
 if ($CorreoAlertas) { $ctx += @("-c", "correoAlertas=$CorreoAlertas") }
+if ($GoogleClientId) { $ctx += @("-c", "googleClientId=$GoogleClientId") }
 cdk bootstrap "aws://$cuenta/us-east-2" --profile $Perfil @ctx
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw "Fallo cdk bootstrap." }
 cdk deploy --all --require-approval never --profile $Perfil --outputs-file ..\build\salidas.json @ctx

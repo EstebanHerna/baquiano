@@ -2,7 +2,7 @@ import { API_URL } from "./config";
 import { token } from "./auth";
 
 export type Rol = "usuario" | "agente";
-export type Mensaje = { rol: Rol; texto: string; propuestas?: Propuesta[] };
+export type Mensaje = { rol: Rol; texto: string; propuestas?: Propuesta[]; imagen?: string };
 export type Propuesta = { propId: string; accion: "recordatorio" | "kit" | "peticion" | "cierre"; resumen: string };
 export type Requisito = { reqId: string; estado: "PENDIENTE" | "VALIDO" | "RECHAZADO"; descripcion?: string; motivo?: string };
 export type Evento = { sk: string; evento: string; fecha: string; detalle?: Record<string, unknown> };

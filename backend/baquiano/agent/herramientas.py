@@ -61,7 +61,7 @@ def buscar_en_catalogo(consulta: str, fichas: list[dict]) -> list[dict]:
     return [f for _, f in puntuadas[:3]]
 
 
-def construir(ctx: Contexto) -> list:
+def construir(ctx: Contexto, con_enlace: bool = False) -> list:
     def _turno() -> str | None:
         ctx.llamadas += 1
         if ctx.llamadas > config.MAX_HERRAMIENTAS_POR_TURNO:
@@ -350,8 +350,13 @@ def construir(ctx: Contexto) -> list:
         ctx.repo().actualizar_campos(ctx.exp_id, {"resumen": resumen[:600]})
         return {"ok": True}
 
-    return [
-        buscar_tramite, abrir_expediente, ver_expediente, avanzar_estado, marcar_requisito, guiar_pagina,
-        calcular_plazo, registrar_radicado, proponer_recordatorio, proponer_kit, proponer_peticion,
-        proponer_cierre, guardar_resumen,
+    comunes = [buscar_tramite, calcular_plazo]
+    if con_enlace:
+        # La guia de pagina solo existe en el turno en que la persona comparte un enlace.
+        comunes.append(guiar_pagina)
+    if ctx.invitado:
+        return comunes
+    return comunes + [
+        abrir_expediente, ver_expediente, avanzar_estado, marcar_requisito, registrar_radicado,
+        proponer_recordatorio, proponer_kit, proponer_peticion, proponer_cierre, guardar_resumen,
     ]

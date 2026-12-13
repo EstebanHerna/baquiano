@@ -64,7 +64,9 @@ def handler(evento, _contexto):
         if (metodo, recurso) == ("GET", "/expedientes/{expId}"):
             return respuesta(200, _publico(repo.obtener_expediente(params["expId"])))
         if (metodo, recurso) == ("POST", "/expedientes/{expId}/documentos"):
-            repo.obtener_expediente(params["expId"])
+            # "libre" es el espacio para capturas de pantalla sin expediente (guia de pagina).
+            if params["expId"] != LIBRE:
+                repo.obtener_expediente(params["expId"])
             datos = cuerpo(evento)
             return respuesta(200, documentos.post_prefirmado(user_id, params["expId"], str(datos.get("tipo", ""))))
         if (metodo, recurso) == ("POST", "/expedientes/{expId}/revisiones"):
@@ -94,12 +96,17 @@ def _publico(item: dict) -> dict:
     return {k: v for k, v in item.items() if k not in ("pk", "sk", "gsi1pk", "gsi1sk", "expiraEn")}
 
 
+LIBRE = "libre"
+
+
 def _iniciar_revision(repo: dynamo.Repo, user_id: str, exp_id: str, datos: dict):
-    exp = repo.obtener_expediente(exp_id)
     llave = str(datos.get("llave", ""))
     modo = datos.get("modo", "requisito")
     if modo not in ("requisito", "guia"):
         raise ValueError("modo invalido")
+    if exp_id == LIBRE and modo != "guia":
+        raise ValueError("Sin expediente solo se pueden revisar capturas de pantalla")
+    exp = repo.obtener_expediente(exp_id) if exp_id != LIBRE else {}
     if not llave.startswith(f"uploads/{user_id}/{exp_id}/"):
         raise PermissionError()
     req_id = datos.get("reqId")

@@ -1,4 +1,4 @@
-from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, SecretValue, Stack
 from aws_cdk import aws_apigateway as apigw
 from aws_cdk import aws_bedrock as bedrock
 from aws_cdk import aws_cognito as cognito
@@ -19,7 +19,8 @@ MODELOS = ["amazon.nova-lite-v1:0", "amazon.nova-pro-v1:0"]
 class BackendStack(Stack):
     def __init__(
         self, scope: Construct, id: str, *, datos: DatosStack, origenes: list[str],
-        remitente: str, url_app: str, modelo_vision: str = "amazon.nova-pro-v1:0", **kwargs,
+        remitente: str, url_app: str, modelo_vision: str = "amazon.nova-pro-v1:0",
+        google_client_id: str = "", dominio_cognito: str = "", **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
 
@@ -86,13 +87,50 @@ class BackendStack(Stack):
             account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
             removal_policy=RemovalPolicy.DESTROY,
         )
+        # --- Inicio de sesion con Google (federacion de Cognito) ---
+        # El client secret de Google vive en Secrets Manager ("baquiano/google-client-secret");
+        # nunca en el repositorio ni en el template.
+        proveedores = [cognito.UserPoolClientIdentityProvider.COGNITO]
+        oauth = None
+        google = None
+        if google_client_id:
+            google = cognito.UserPoolIdentityProviderGoogle(
+                self, "Google",
+                user_pool=pool,
+                client_id=google_client_id,
+                client_secret_value=SecretValue.secrets_manager("baquiano/google-client-secret"),
+                scopes=["openid", "email", "profile"],
+                attribute_mapping=cognito.AttributeMapping(
+                    email=cognito.ProviderAttribute.GOOGLE_EMAIL,
+                    email_verified=cognito.ProviderAttribute.other("email_verified"),
+                    given_name=cognito.ProviderAttribute.GOOGLE_GIVEN_NAME,
+                ),
+            )
+            proveedores.append(cognito.UserPoolClientIdentityProvider.GOOGLE)
+            dominio = pool.add_domain(
+                "Dominio", cognito_domain=cognito.CognitoDomainOptions(domain_prefix=dominio_cognito or "baquiano-tramites"),
+            )
+            redirecciones = [o.rstrip("/") + "/" for o in origenes]
+            oauth = cognito.OAuthSettings(
+                flows=cognito.OAuthFlows(authorization_code_grant=True),
+                scopes=[cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
+                callback_urls=redirecciones,
+                logout_urls=redirecciones,
+            )
+            CfnOutput(self, "CognitoDominio", value=f"{dominio.domain_name}.auth.{self.region}.amazoncognito.com")
+
         cliente = pool.add_client(
             "Web",
             auth_flows=cognito.AuthFlow(user=True, user_srp=True),
             prevent_user_existence_errors=True,
             access_token_validity=Duration.hours(1),
             refresh_token_validity=Duration.days(30),
+            supported_identity_providers=proveedores,
+            o_auth=oauth,
+            disable_o_auth=oauth is None,
         )
+        if google is not None:
+            cliente.node.add_dependency(google)
 
         # --- Lambdas ---
         capa = lambda_.LayerVersion(

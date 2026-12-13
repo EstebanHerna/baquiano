@@ -15,6 +15,7 @@ $envWeb = @(
     "VITE_USER_POOL_ID=$($salidas.UserPoolId)",
     "VITE_USER_POOL_CLIENT_ID=$($salidas.UserPoolClientId)"
 )
+if ($salidas.CognitoDominio) { $envWeb += "VITE_COGNITO_DOMAIN=$($salidas.CognitoDominio)" }
 Set-Content -Path "frontend\.env.production" -Value $envWeb -Encoding ascii
 Set-Content -Path "frontend\.env.development" -Value $envWeb -Encoding ascii
 Push-Location frontend

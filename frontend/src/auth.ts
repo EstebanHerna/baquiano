@@ -2,17 +2,44 @@ import { Amplify } from "aws-amplify";
 import {
   confirmSignUp,
   fetchAuthSession,
+  fetchUserAttributes,
   getCurrentUser,
   resendSignUpCode,
   signIn,
   signOut,
+  signInWithRedirect,
   signUp,
 } from "aws-amplify/auth";
-import { USER_POOL_CLIENT_ID, USER_POOL_ID } from "./config";
+import "aws-amplify/auth/enable-oauth-listener";
+import { COGNITO_DOMAIN, USER_POOL_CLIENT_ID, USER_POOL_ID } from "./config";
+
+export const googleDisponible = COGNITO_DOMAIN.length > 0;
+const regreso = `${window.location.origin}/`;
 
 Amplify.configure({
-  Auth: { Cognito: { userPoolId: USER_POOL_ID, userPoolClientId: USER_POOL_CLIENT_ID, loginWith: { email: true } } },
+  Auth: {
+    Cognito: {
+      userPoolId: USER_POOL_ID,
+      userPoolClientId: USER_POOL_CLIENT_ID,
+      loginWith: {
+        email: true,
+        ...(googleDisponible && {
+          oauth: {
+            domain: COGNITO_DOMAIN,
+            scopes: ["openid", "email", "profile"],
+            redirectSignIn: [regreso],
+            redirectSignOut: [regreso],
+            responseType: "code" as const,
+          },
+        }),
+      },
+    },
+  },
 });
+
+export async function entrarConGoogle() {
+  await signInWithRedirect({ provider: "Google" });
+}
 
 export async function token(): Promise<string | null> {
   try {
@@ -26,7 +53,9 @@ export async function token(): Promise<string | null> {
 export async function usuarioActual(): Promise<string | null> {
   try {
     const u = await getCurrentUser();
-    return u.signInDetails?.loginId ?? u.username;
+    if (u.signInDetails?.loginId) return u.signInDetails.loginId;
+    const atributos = await fetchUserAttributes().catch(() => ({} as Record<string, string>));
+    return (atributos as Record<string, string | undefined>).email ?? u.username;
   } catch {
     return null;
   }

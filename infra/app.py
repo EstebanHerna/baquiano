@@ -17,7 +17,9 @@ url_app = ctx("urlApp") or origenes[0]
 datos = DatosStack(app, "BaquianoDatos", env=env, origenes=origenes)
 backend = BackendStack(app, "BaquianoBackend", env=env, datos=datos, origenes=origenes,
                        remitente=remitente, url_app=url_app,
-                       modelo_vision=ctx("modeloVision") or "amazon.nova-pro-v1:0")
+                       modelo_vision=ctx("modeloVision") or "amazon.nova-pro-v1:0",
+                       google_client_id=ctx("googleClientId") or "",
+                       dominio_cognito=ctx("dominioCognito") or "")
 ObservabilidadStack(app, "BaquianoObservabilidad", env=env, backend=backend,
                     correo_alertas=ctx("correoAlertas") or remitente)
 

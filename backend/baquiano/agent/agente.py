@@ -83,7 +83,7 @@ def turno(user_id: str | None, exp_id: str | None, mensaje: str, historial: list
     agente = Agent(
         model=_modelo(),
         system_prompt=SISTEMA + "\n\nCONTEXTO ACTUAL:\n" + contexto_expediente(exp, ficha, perfil, invitado=user_id is None),
-        tools=herramientas.construir(ctx),
+        tools=herramientas.construir(ctx, con_enlace="http" in entrada.texto.lower()),
         messages=_historial(historial),
         conversation_manager=SlidingWindowConversationManager(window_size=20),
         callback_handler=None,
