@@ -11,7 +11,7 @@ Todo vive en `us-east-2` (región del proyecto). Solo la llamada a Amazon Nova v
 | Pieza | Servicio |
 |---|---|
 | Web | AWS Amplify Hosting (React + Vite) |
-| Acceso sin contraseña | Amazon Cognito (Essentials, código por correo) |
+| Acceso | Amazon Cognito (Essentials): correo y contraseña, o Google por federación |
 | API | Amazon API Gateway REST + autorizador Cognito + límites de tasa |
 | Agente | AWS Lambda (Python 3.12, arm64) + Strands Agents + Amazon Bedrock (Nova Lite / Nova Pro) |
 | Protección de datos | Amazon Bedrock Guardrails (ApplyGuardrail en entrada y salida) |
@@ -19,7 +19,7 @@ Todo vive en `us-east-2` (región del proyecto). Solo la llamada a Amazon Nova v
 | Documentos y audio | Amazon S3 (fotos se borran al revisarlas; reglas de 24 h y 30 días) |
 | Voz | Amazon Polly (Lupe / Mia) |
 | Recordatorios | Amazon EventBridge Scheduler + Amazon SES |
-| Operación | Amazon CloudWatch, AWS X-Ray, AWS Budgets |
+| Operación | Amazon CloudWatch, AWS X-Ray, AWS Budgets, AWS Secrets Manager |
 | Infraestructura | AWS CDK (Python) |
 
 ## Estructura
@@ -52,3 +52,18 @@ El correo remitente debe estar verificado en Amazon SES (us-east-2) antes del de
 ## Datos
 
 Solo datos públicos (fichas del SUIT y normas) y datos de prueba. Los datos personales de la petición se insertan en el PDF fuera del modelo y no se guardan. La cuenta se puede borrar por completo con `DELETE /me`.
+
+## Web
+
+Publicada en AWS Amplify Hosting con `publicar-web.ps1`. Pantallas: inicio, conversación (dictado por voz, lectura en voz con Polly, capturas de pantalla para la guía de página), mis trámites, expediente, impacto (cifras públicas y anónimas) y ajustes (tamaño de letra, lectura fácil, borrar datos).
+
+## Inicio de sesión con Google (opcional)
+
+1. En Google Cloud Console crea un cliente OAuth de tipo "Aplicación web".
+   - Orígenes autorizados de JavaScript: `https://baquiano-tramites.auth.us-east-2.amazoncognito.com`
+   - URI de redireccionamiento autorizado: `https://baquiano-tramites.auth.us-east-2.amazoncognito.com/oauth2/idpresponse`
+2. Guarda el client secret en AWS Secrets Manager (nunca en el repositorio):
+   `aws secretsmanager create-secret --name baquiano/google-client-secret --secret-string "EL_SECRETO" --profile baquiano --region us-east-2`
+3. Despliega con el client id: `.\deploy.ps1 -GoogleClientId "XXXX.apps.googleusercontent.com"` y vuelve a publicar la web con `.\publicar-web.ps1`.
+
+Se usa la federación de Cognito en lugar de un servidor propio como Keycloak: no hay servidor que mantener y los tokens son los mismos que valida API Gateway.
