@@ -1,0 +1,56 @@
+{
+  "id": "duplicado-cedula",
+  "nombre": "Duplicado de la cédula de ciudadanía",
+  "entidad": "Registraduría Nacional del Estado Civil",
+  "palabrasClave": [
+    "cedula",
+    "cédula",
+    "perdi la cedula",
+    "perdí la cédula",
+    "me robaron la cedula",
+    "me robaron la cédula",
+    "duplicado",
+    "cedula digital",
+    "cédula digital",
+    "registraduria",
+    "registraduría"
+  ],
+  "resumenLecturaFacil": "Si perdiste la cédula o se dañó, pides otra en la Registraduría. Primero pagas. Luego vas en persona a una Registraduría. Cuesta $76.100 la cédula digital.",
+  "pasos": [
+    "Paga el duplicado: en línea por PSE en el portal de trámites de la Registraduría o en un punto autorizado.",
+    "Guarda el comprobante de pago.",
+    "Ve en persona a una sede de la Registraduría con el comprobante. Te toman huellas y foto.",
+    "Pregunta cuándo puedes reclamar la cédula y guarda el desprendible que te entregan.",
+    "Vuelve a la misma sede a reclamarla en la fecha indicada."
+  ],
+  "requisitos": [
+    {
+      "id": "pago",
+      "descripcion": "Comprobante de pago del duplicado",
+      "tipoDocumento": "recibo de pago de la Registraduría Nacional del Estado Civil",
+      "vigenciaDias": null,
+      "comoVerificar": "Debe mostrar el valor pagado y el número de cédula o de la transacción"
+    },
+    {
+      "id": "presencia",
+      "descripcion": "Ir en persona a la Registraduría (lo hace solo el titular)",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Se confirma al llegar a la sede"
+    }
+  ],
+  "costo": "$76.100 la cédula en policarbonato con versión digital; $67.350 la cédula amarilla con hologramas (Resolución 1500 de 2026, desde el 1 de marzo de 2026)",
+  "canales": [
+    "Sede de la Registraduría de tu municipio",
+    "Portal de trámites de la Registraduría para el pago en línea"
+  ],
+  "presencial": true,
+  "tiempoRespuesta": "La sede te informa la fecha de entrega al hacer el trámite",
+  "tipoPeticion": "documentos",
+  "normas": [
+    "Resolución 1500 de 2026 de la Registraduría Nacional del Estado Civil"
+  ],
+  "urlSuit": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_registraduria_1500_2026.htm",
+  "fechaConsulta": "2026-12-12",
+  "porVerificar": true
+}

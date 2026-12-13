@@ -1,0 +1,5 @@
+-r requirements.txt
+boto3
+botocore[crt]
+pytest
+moto[dynamodb,s3]>=5

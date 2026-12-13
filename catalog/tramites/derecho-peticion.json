@@ -1,0 +1,87 @@
+{
+  "id": "derecho-peticion",
+  "nombre": "Derecho de petición ante una entidad",
+  "entidad": "Cualquier autoridad pública (y particulares en los casos que fija la ley)",
+  "palabrasClave": [
+    "peticion",
+    "petición",
+    "no me responden",
+    "pedir informacion",
+    "pedir información",
+    "reclamo",
+    "queja",
+    "solicitud",
+    "derecho de peticion",
+    "derecho de petición",
+    "pqrs",
+    "eps"
+  ],
+  "resumenLecturaFacil": "Es una carta para pedirle algo a una entidad. Es gratis. La entidad tiene que responderte. Por regla general tiene 15 días hábiles.",
+  "pasos": [
+    "Escribir qué pides y por qué.",
+    "Poner tus datos para que te puedan responder.",
+    "Radicarla en la entidad: en ventanilla, por correo o en su página web.",
+    "Guardar el número de radicado.",
+    "Esperar la respuesta dentro del plazo legal."
+  ],
+  "requisitos": [
+    {
+      "id": "autoridad",
+      "descripcion": "A qué entidad va dirigida",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Nombre completo de la entidad"
+    },
+    {
+      "id": "identificacion",
+      "descripcion": "Nombre y documento de identidad de quien pide",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Se piden al final, en el formulario, fuera del modelo"
+    },
+    {
+      "id": "contacto",
+      "descripcion": "Dirección física o correo para recibir la respuesta",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Al menos uno de los dos"
+    },
+    {
+      "id": "objeto",
+      "descripcion": "Qué se pide, explicado de forma clara",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Una o dos frases concretas"
+    },
+    {
+      "id": "razones",
+      "descripcion": "Por qué se pide",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Hechos en orden"
+    },
+    {
+      "id": "anexos",
+      "descripcion": "Lista de documentos que se adjuntan, si hay",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Opcional"
+    }
+  ],
+  "costo": "Gratuito",
+  "canales": [
+    "Ventanilla de la entidad",
+    "Correo electrónico oficial de la entidad",
+    "Formulario PQRSD de la página oficial de la entidad"
+  ],
+  "presencial": false,
+  "tiempoRespuesta": "15 días hábiles por regla general; 10 días hábiles para pedir documentos o información; 30 días hábiles para consultas (Ley 1755 de 2015, art. 14)",
+  "tipoPeticion": "general",
+  "normas": [
+    "Constitución Política, art. 23",
+    "Ley 1755 de 2015, arts. 14 y 16"
+  ],
+  "urlSuit": "https://cancilleria.gov.co/normograma/compilacion/docs/ley_1755_2015.htm",
+  "fechaConsulta": "2026-12-12",
+  "porVerificar": true
+}

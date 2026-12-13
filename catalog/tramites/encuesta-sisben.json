@@ -1,0 +1,61 @@
+{
+  "id": "encuesta-sisben",
+  "nombre": "Solicitud de la encuesta del Sisbén IV",
+  "entidad": "Oficina del Sisbén de la alcaldía (Departamento Nacional de Planeación)",
+  "palabrasClave": [
+    "sisben",
+    "sisbén",
+    "encuesta",
+    "encuesta sisben",
+    "no estoy en el sisben",
+    "grupo sisben",
+    "subsidio",
+    "planeacion"
+  ],
+  "resumenLecturaFacil": "La encuesta del Sisbén mide cómo vive tu hogar. La pide una persona mayor de edad que viva en la casa. Ten a mano los documentos de todos y un recibo de servicios. Luego te visitan.",
+  "pasos": [
+    "Revisa en sisben.gov.co si tu hogar ya tiene encuesta.",
+    "Reúne los documentos de identidad de todas las personas del hogar y un recibo de servicio público con la dirección actual.",
+    "Pide la encuesta en el Portal Ciudadano del Sisbén o en la oficina del Sisbén de tu alcaldía. En Bogotá también en sisbensol.sdp.gov.co o en la Red CADE.",
+    "Espera la visita del encuestador en tu casa. Debe responder una persona mayor de 18 años que viva ahí y conozca los datos de todos.",
+    "Consulta tu grupo (A, B, C o D) en sisben.gov.co cuando salga el resultado."
+  ],
+  "requisitos": [
+    {
+      "id": "solicitante",
+      "descripcion": "Persona mayor de 18 años que viva en el hogar, de preferencia el jefe o jefa de hogar",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Edad y que viva permanentemente en la vivienda"
+    },
+    {
+      "id": "identidad-hogar",
+      "descripcion": "Documentos de identidad de todas las personas del hogar",
+      "tipoDocumento": "documento de identidad colombiano o extranjero (cédula, tarjeta de identidad, registro civil, PPT u otro)",
+      "vigenciaDias": null,
+      "comoVerificar": "Legible, con nombres y número completos"
+    },
+    {
+      "id": "recibo",
+      "descripcion": "Recibo de un servicio público con la dirección actual de la vivienda",
+      "tipoDocumento": "factura de servicio público domiciliario (agua, luz o gas)",
+      "vigenciaDias": null,
+      "comoVerificar": "Que se vea la dirección de la vivienda"
+    }
+  ],
+  "costo": "Gratuito",
+  "canales": [
+    "Portal Ciudadano del Sisbén: portalciudadano.sisben.gov.co",
+    "Oficina del Sisbén de la alcaldía",
+    "Bogotá: sisbensol.sdp.gov.co, puntos de la Red CADE y Línea 195"
+  ],
+  "presencial": true,
+  "tiempoRespuesta": "La alcaldía programa la visita; el resultado se publica en sisben.gov.co",
+  "tipoPeticion": "general",
+  "normas": [
+    "Metodología Sisbén IV del Departamento Nacional de Planeación"
+  ],
+  "urlSuit": "https://www.sdp.gov.co/print/29220",
+  "fechaConsulta": "2026-12-12",
+  "porVerificar": true
+}

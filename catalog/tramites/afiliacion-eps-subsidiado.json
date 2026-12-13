@@ -1,0 +1,64 @@
+{
+  "id": "afiliacion-eps-subsidiado",
+  "nombre": "Afiliación al régimen subsidiado de salud (EPS)",
+  "entidad": "EPS habilitada en tu municipio y Secretaría de Salud",
+  "palabrasClave": [
+    "eps",
+    "salud",
+    "regimen subsidiado",
+    "régimen subsidiado",
+    "me sacaron de la eps",
+    "afiliacion",
+    "afiliación",
+    "sin eps",
+    "no tengo eps",
+    "subsidiado"
+  ],
+  "resumenLecturaFacil": "Si no puedes pagar salud, el Estado te la paga en el régimen subsidiado. Necesitas estar en el Sisbén en grupo A, B o C. Llenas un formulario y lo entregas a una EPS.",
+  "pasos": [
+    "Revisa tu grupo en sisben.gov.co. Si no tienes encuesta, pídela primero (trámite de encuesta del Sisbén).",
+    "Si eres grupo A, B o C, elige una EPS que funcione en tu municipio.",
+    "Diligencia el Formulario Único de Afiliación con tus datos y los de tu familia.",
+    "Entrégalo a la EPS (en su oficina o por su canal oficial) con los documentos de identidad.",
+    "Confirma con la EPS cuándo queda activa tu afiliación."
+  ],
+  "requisitos": [
+    {
+      "id": "sisben",
+      "descripcion": "Estar en el Sisbén IV en grupo A, B o C (grupo D: régimen subsidiado con contribución solidaria)",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Consulta en sisben.gov.co"
+    },
+    {
+      "id": "formulario",
+      "descripcion": "Formulario Único de Afiliación y Registro de Novedades diligenciado y firmado",
+      "tipoDocumento": "Formulario Único de Afiliación y Registro de Novedades al SGSSS",
+      "vigenciaDias": null,
+      "comoVerificar": "Letra legible, sin tachones, con firma"
+    },
+    {
+      "id": "identidad",
+      "descripcion": "Documento de identidad del titular y de cada beneficiario",
+      "tipoDocumento": "documento de identidad colombiano o extranjero",
+      "vigenciaDias": null,
+      "comoVerificar": "Legible y vigente"
+    }
+  ],
+  "costo": "Sin costo con subsidio pleno (grupos A, B y C). El grupo D paga una contribución solidaria que liquida la ADRES.",
+  "canales": [
+    "Oficinas o canal oficial de la EPS elegida",
+    "Secretaría de Salud del municipio",
+    "Bogotá: Línea 195"
+  ],
+  "presencial": true,
+  "tiempoRespuesta": "La EPS informa cuándo queda activa la afiliación",
+  "tipoPeticion": "general",
+  "normas": [
+    "Resolución 974 de 2016 del Ministerio de Salud (Formulario Único de Afiliación)",
+    "Decreto 616 de 2022"
+  ],
+  "urlSuit": "https://minsalud.gov.co/Proteccion-Social/Regimensubsidiado/Paginas/regimen-subsidiado.aspx",
+  "fechaConsulta": "2026-12-12",
+  "porVerificar": true
+}

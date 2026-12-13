@@ -1,0 +1,43 @@
+{
+  "id": "certificado-antecedentes",
+  "nombre": "Certificado de antecedentes judiciales (Policía Nacional)",
+  "entidad": "Policía Nacional de Colombia",
+  "palabrasClave": [
+    "antecedentes",
+    "antecedentes judiciales",
+    "pasado judicial",
+    "certificado judicial",
+    "policia",
+    "policía",
+    "me piden antecedentes"
+  ],
+  "resumenLecturaFacil": "Es gratis y se saca por internet. Solo necesitas tu número de cédula. Sale en la página de la Policía. Ninguna otra página debe cobrarte.",
+  "pasos": [
+    "Entra a antecedentes.policia.gov.co. La dirección debe terminar en policia.gov.co.",
+    "Acepta los términos de uso.",
+    "Escribe tu número de cédula y resuelve la prueba de seguridad.",
+    "Consulta y descarga o imprime el resultado."
+  ],
+  "requisitos": [
+    {
+      "id": "documento",
+      "descripcion": "Número de tu documento de identidad",
+      "tipoDocumento": "dato",
+      "vigenciaDias": null,
+      "comoVerificar": "Lo escribes tú directamente en la página de la Policía, no en Baquiano"
+    }
+  ],
+  "costo": "Gratuito",
+  "canales": [
+    "Portal web de la Policía Nacional: antecedentes.policia.gov.co"
+  ],
+  "presencial": false,
+  "tiempoRespuesta": "Inmediato, en línea",
+  "tipoPeticion": "documentos",
+  "normas": [
+    "Decreto Ley 019 de 2012, arts. 93 y 94"
+  ],
+  "urlSuit": "https://www.policia.gov.co/noticia/sabe-como-obtener-certificado-antecedentes-judiciales-desde-portal-web-policia-nacional",
+  "fechaConsulta": "2026-12-12",
+  "porVerificar": true
+}

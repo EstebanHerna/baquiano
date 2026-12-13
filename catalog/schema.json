@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ficha de tramite de Baquiano",
+  "description": "Cada ficha se copia de la ficha oficial del SUIT o de la norma que lo regula. El agente nunca afirma un requisito que no este aqui.",
+  "type": "object",
+  "required": ["id", "nombre", "entidad", "pasos", "requisitos", "canales", "urlSuit", "fechaConsulta", "porVerificar"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "nombre": {"type": "string"},
+    "entidad": {"type": "string"},
+    "palabrasClave": {"type": "array", "items": {"type": "string"}},
+    "resumenLecturaFacil": {"type": "string"},
+    "pasos": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "requisitos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "descripcion", "tipoDocumento"],
+        "properties": {
+          "id": {"type": "string"},
+          "descripcion": {"type": "string"},
+          "tipoDocumento": {"type": "string"},
+          "vigenciaDias": {"type": ["integer", "null"]},
+          "comoVerificar": {"type": "string"}
+        }
+      }
+    },
+    "costo": {"type": "string"},
+    "canales": {"type": "array", "items": {"type": "string"}},
+    "presencial": {"type": "boolean"},
+    "tiempoRespuesta": {"type": "string"},
+    "tipoPeticion": {"enum": ["general", "documentos", "consulta", null]},
+    "normas": {"type": "array", "items": {"type": "string"}},
+    "urlSuit": {"type": "string", "format": "uri"},
+    "fechaConsulta": {"type": "string", "format": "date"},
+    "porVerificar": {"type": "boolean", "description": "true mientras el equipo no haya copiado y revisado la ficha contra la fuente oficial"}
+  }
+}
