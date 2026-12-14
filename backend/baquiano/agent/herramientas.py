@@ -22,7 +22,7 @@ from baquiano.domain.dominios import DominioNoOficial, es_oficial
 from baquiano.domain.estados import Estado, TransicionInvalida
 from baquiano.domain.plazos import PLAZOS_LEY_1755, plazo_peticion, restar_dias_habiles
 from baquiano.repo import dynamo
-from baquiano.services import bedrock, paginas
+from baquiano.services import bedrock, paginas, recordatorios
 
 
 @dataclass
@@ -256,6 +256,13 @@ def construir(ctx: Contexto, con_enlace: bool = False) -> list:
         except TransicionInvalida as e:
             return {"error": str(e)}
         aviso = datetime.combine(restar_dias_habiles(limite, 2), dtime(8, 0))
+        try:
+            aviso = recordatorios.hora_bogota_futura(aviso)
+        except ValueError:
+            return {
+                "fechaLimite": limite.isoformat(),
+                "aviso": "El plazo está muy cerca para programar un aviso dos días hábiles antes. Puedes elegir otra fecha futura.",
+            }
         _proponer("recordatorio", {"fechaHora": aviso.isoformat(), "motivo": "Se acerca el plazo de respuesta"},
                   f"Te aviso el {aviso.date().isoformat()} a las 8:00, dos dias habiles antes del plazo.")
         return {"fechaLimite": limite.isoformat(), "propuesta": "recordatorio"}
@@ -278,9 +285,9 @@ def construir(ctx: Contexto, con_enlace: bool = False) -> list:
         if (falta := _requiere_cuenta()):
             return {"aviso": falta}
         try:
-            cuando = datetime.fromisoformat(fecha_hora)
+            cuando = recordatorios.hora_bogota_futura(datetime.fromisoformat(fecha_hora))
         except ValueError:
-            return {"error": "Formato de fecha invalido"}
+            return {"error": "La fecha debe tener formato válido y ser futura según la hora de Bogotá."}
         prop = _proponer("recordatorio", {"fechaHora": cuando.isoformat(), "motivo": motivo[:120]},
                          f"Recordatorio el {cuando.strftime('%Y-%m-%d a las %H:%M')}: {motivo[:120]}")
         return {"propuesta": prop, "requiereConfirmacion": True}

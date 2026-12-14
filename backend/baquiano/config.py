@@ -24,6 +24,9 @@ REVISOR_FN_NAME = os.environ.get("REVISOR_FN_NAME", "")
 
 REMITENTE = os.environ.get("REMITENTE", "")
 URL_APP = os.environ.get("URL_APP", "")
+USUARIOS_PRUEBA = frozenset(
+    usuario.strip() for usuario in os.environ.get("USUARIOS_PRUEBA", "").split(",") if usuario.strip()
+)
 
 MAX_HERRAMIENTAS_POR_TURNO = int(os.environ.get("MAX_HERRAMIENTAS_POR_TURNO", "4"))
 CUOTA_DIARIA = int(os.environ.get("CUOTA_DIARIA", "60"))

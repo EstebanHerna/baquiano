@@ -81,6 +81,16 @@ def test_flujo_completo_suma_metricas(tabla):
     assert "gsi1pk" not in cerrado and "expiraEn" in cerrado
 
 
+def test_cuenta_de_prueba_no_suma_metricas(tabla, monkeypatch):
+    monkeypatch.setattr(dynamo.config, "USUARIOS_PRUEBA", frozenset({"ana"}))
+    repo = dynamo.Repo("ana")
+    exp_id = repo.crear_expediente("eps", "Afiliacion EPS")["expId"]
+    for estado in (Estado.PREPARANDO, Estado.LISTO, Estado.RADICADO, Estado.RESPONDIDO, Estado.CERRADO):
+        repo.cambiar_estado(exp_id, "eps", estado)
+
+    assert dynamo.metricas() == []
+
+
 def test_propuesta_se_usa_una_sola_vez(tabla):
     repo = dynamo.Repo("ana")
     exp_id = repo.crear_expediente("eps", "Afiliacion EPS")["expId"]
@@ -135,6 +145,73 @@ def test_captura_ajena_rechazada(tabla):
     r = api.handler(_evento("POST", "/expedientes/{expId}/revisiones", {"expId": "libre"},
                             {"llave": "uploads/beto/libre/x", "modo": "guia"}), None)
     assert r["statusCode"] == 403
+
+
+@pytest.mark.parametrize(("remitente", "esperado"), [("", False), ("avisos@example.com", True)])
+def test_confirmacion_indica_si_hay_correo_configurado(tabla, monkeypatch, remitente, esperado):
+    from baquiano import config
+    from baquiano.handlers import api
+
+    monkeypatch.setattr(config, "REMITENTE", remitente)
+    monkeypatch.setattr(api.recordatorios, "programar", lambda *_: "rec-prueba")
+    repo = dynamo.Repo("ana")
+    exp_id = repo.crear_expediente("eps", "Afiliacion EPS")["expId"]
+    prop_id = repo.crear_propuesta(
+        exp_id,
+        "recordatorio",
+        {"fechaHora": "2099-01-01T08:00:00", "motivo": "Aviso de prueba"},
+        "Aviso de prueba",
+    )
+
+    r = api.handler(_evento(
+        "POST",
+        "/expedientes/{expId}/confirmaciones",
+        {"expId": exp_id},
+        {"propId": prop_id},
+    ), None)
+
+    import json as _json
+    assert r["statusCode"] == 200
+    assert _json.loads(r["body"])["correoConfigurado"] is esperado
+
+
+def test_recordatorio_vencido_no_consume_propuesta(tabla, monkeypatch):
+    from baquiano.handlers import api
+
+    monkeypatch.setattr(api.recordatorios, "programar", lambda *_: pytest.fail("No debe programar un aviso vencido"))
+    repo = dynamo.Repo("ana")
+    exp_id = repo.crear_expediente("eps", "Afiliacion EPS")["expId"]
+    prop_id = repo.crear_propuesta(
+        exp_id,
+        "recordatorio",
+        {"fechaHora": "2000-01-01T08:00:00", "motivo": "Aviso vencido"},
+        "Aviso vencido",
+    )
+
+    r = api.handler(_evento(
+        "POST",
+        "/expedientes/{expId}/confirmaciones",
+        {"expId": exp_id},
+        {"propId": prop_id},
+    ), None)
+
+    assert r["statusCode"] == 400
+    assert repo.obtener_propuesta(prop_id)["estado"] == "PENDIENTE"
+
+
+@pytest.mark.parametrize("enviado", [False, True])
+def test_recordatorio_no_registra_correo_no_enviado(tabla, monkeypatch, enviado):
+    from baquiano.handlers import programados
+
+    repo = dynamo.Repo("ana")
+    exp_id = repo.crear_expediente("eps", "Afiliacion EPS")["expId"]
+    monkeypatch.setattr(programados.correo, "aviso", lambda *_: enviado)
+
+    resultado = programados.recordatorio({"userId": "ana", "expId": exp_id}, None)
+    eventos = repo.obtener_expediente(exp_id)["eventos"]
+
+    assert resultado["correoEnviado"] is enviado
+    assert ("aviso_enviado" in [evento["evento"] for evento in eventos]) is enviado
 
 
 def test_metricas_publicas_sin_datos_personales(tabla):

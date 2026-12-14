@@ -60,7 +60,7 @@ export const voz = (texto: string) => llamar<{ url: string }>("POST", "/voz", { 
 export const borrarCuenta = () => llamar<{ borrados: { registros: number; archivos: number } }>("DELETE", "/me");
 export const guardarPerfil = (accesibilidad: string[], idioma = "es") => llamar("PUT", "/perfil", { accesibilidad, idioma });
 
-export type Confirmacion = { ok: boolean; url?: string; ics?: string };
+export type Confirmacion = { ok: boolean; url?: string; ics?: string; correoConfigurado?: boolean };
 export const confirmar = (expId: string, propId: string, datosPersonales?: Record<string, string>) =>
   llamar<Confirmacion>("POST", `/expedientes/${expId}/confirmaciones`, { propId, datosPersonales });
 
@@ -70,8 +70,20 @@ export async function subirDocumento(expId: string, archivo: File, modo: "requis
   const form = new FormData();
   Object.entries(post.fields).forEach(([k, v]) => form.append(k, v));
   form.append("file", archivo);
-  const r = await fetch(post.url, { method: "POST", body: form });
-  if (!r.ok) throw new ErrorApi(r.status, "No se pudo subir el archivo. Debe pesar menos de 5 MB.");
+  let subida: Response | undefined;
+  for (let intento = 0; intento < 2; intento++) {
+    try {
+      subida = await fetch(post.url, { method: "POST", body: form });
+      break;
+    } catch {
+      if (intento === 1) {
+        throw new ErrorApi(0, "No se pudo subir el archivo por un problema de conexión. Revisa internet e inténtalo de nuevo.");
+      }
+    }
+  }
+  if (!subida?.ok) {
+    throw new ErrorApi(subida?.status ?? 0, "El almacenamiento rechazó la subida. Comprueba el archivo e inténtalo de nuevo.");
+  }
   const { docId } = await llamar<{ docId: string }>("POST", `/expedientes/${expId}/revisiones`, { llave, modo, reqId });
   for (let i = 0; i < 40; i++) {
     await new Promise((res) => setTimeout(res, 2500));

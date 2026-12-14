@@ -7,6 +7,7 @@ ApplyGuardrail sobre la entrada del usuario y sobre la salida del agente.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
 import boto3
@@ -14,6 +15,7 @@ import boto3
 from baquiano import config
 
 _cliente = None
+log = logging.getLogger(__name__)
 
 
 def _bedrock():
@@ -51,8 +53,11 @@ def aplicar(texto: str, fuente: str) -> Resultado:
 
     salidas = r.get("outputs") or []
     nuevo = salidas[0]["text"] if salidas else ""
-    bloqueado = _hubo_bloqueo(r.get("assessments") or [])
+    evaluaciones = r.get("assessments") or []
+    politicas = _politicas_bloqueadas(evaluaciones)
+    bloqueado = bool(politicas)
     if bloqueado:
+        log.warning("Guardrail bloqueó contenido: fuente=%s, políticas=%s", fuente, ",".join(politicas))
         return Resultado(texto=MENSAJE_BLOQUEO, bloqueado=True, anonimizado=False)
     if fuente == "OUTPUT":
         # En la salida solo importa bloquear. Anonimizar aqui borra datos publicos utiles
@@ -63,13 +68,18 @@ def aplicar(texto: str, fuente: str) -> Resultado:
 
 
 def _hubo_bloqueo(evaluaciones: list[dict]) -> bool:
+    return bool(_politicas_bloqueadas(evaluaciones))
+
+
+def _politicas_bloqueadas(evaluaciones: list[dict]) -> list[str]:
+    bloqueos = set()
     for ev in evaluaciones:
-        for politica in ("topicPolicy", "contentPolicy", "wordPolicy"):
-            for grupo in (ev.get(politica) or {}).values():
-                if isinstance(grupo, list) and any(x.get("action") == "BLOCKED" for x in grupo):
-                    return True
-        info = ev.get("sensitiveInformationPolicy") or {}
-        for grupo in info.values():
-            if isinstance(grupo, list) and any(x.get("action") == "BLOCKED" for x in grupo):
-                return True
-    return False
+        for politica, grupos in ev.items():
+            if not isinstance(grupos, dict):
+                continue
+            for grupo, resultados in grupos.items():
+                if isinstance(resultados, list) and any(
+                    isinstance(item, dict) and item.get("action") == "BLOCKED" for item in resultados
+                ):
+                    bloqueos.add(f"{politica}.{grupo}")
+    return sorted(bloqueos)

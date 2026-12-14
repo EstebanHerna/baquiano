@@ -29,9 +29,12 @@ def recordatorio(evento, _contexto):
             motivo = "el plazo legal de respuesta ya vencio y te puedo ayudar con el siguiente paso"
         except TransicionInvalida:
             pass
-    correo.aviso(repo.perfil().get("correo", ""), motivo)
-    repo.registrar_evento(exp_id, "aviso_enviado", {"motivo": motivo})
-    return {"ok": True}
+    enviado = correo.aviso(repo.perfil().get("correo", ""), motivo)
+    if enviado:
+        repo.registrar_evento(exp_id, "aviso_enviado", {"motivo": motivo})
+    else:
+        log.warning("Recordatorio ejecutado sin envío: correo no configurado")
+    return {"ok": True, "correoEnviado": enviado}
 
 
 def barrido(_evento, _contexto):

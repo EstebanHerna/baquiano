@@ -125,19 +125,27 @@ def _iniciar_revision(repo: dynamo.Repo, user_id: str, exp_id: str, datos: dict)
 
 
 def _confirmar(repo: dynamo.Repo, user_id: str, exp_id: str, datos: dict, email: str | None):
-    prop = repo.tomar_propuesta(str(datos.get("propId", "")))
-    if prop["expId"] != exp_id:
+    prop_id = str(datos.get("propId", ""))
+    propuesta = repo.obtener_propuesta(prop_id)
+    if propuesta["expId"] != exp_id:
         raise PermissionError()
+    if propuesta["accion"] == "recordatorio":
+        recordatorios.hora_bogota_futura(datetime.fromisoformat(propuesta["datos"]["fechaHora"]))
+    prop = repo.tomar_propuesta(prop_id)
     accion = prop["accion"]
     exp = repo.obtener_expediente(exp_id)
 
     if accion == "recordatorio":
-        cuando = datetime.fromisoformat(prop["datos"]["fechaHora"])
+        cuando = recordatorios.hora_bogota_futura(datetime.fromisoformat(prop["datos"]["fechaHora"]))
+        perfil = repo.perfil()
+        destino = email or perfil.get("correo")
+        if email and perfil.get("correo") != email:
+            repo.guardar_perfil(perfil.get("idioma", "es"), perfil.get("accesibilidad", []), email)
         nombre = recordatorios.programar(user_id, exp_id, cuando, prop["datos"]["motivo"])
         repo.registrar_recordatorio(exp_id, nombre, cuando.isoformat())
         repo.registrar_evento(exp_id, "recordatorio", {"cuando": cuando.isoformat()})
         ics = recordatorios.ics(f"Baquiano: {exp['nombreTramite']}", cuando, prop["datos"]["motivo"])
-        return respuesta(200, {"ok": True, "ics": ics})
+        return respuesta(200, {"ok": True, "ics": ics, "correoConfigurado": bool(config.REMITENTE and destino)})
 
     if accion == "kit":
         ficha = dynamo.ficha_tramite(exp["tramiteId"]) or {}

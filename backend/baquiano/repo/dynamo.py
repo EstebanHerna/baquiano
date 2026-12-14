@@ -126,13 +126,14 @@ class Repo:
             "gsi1pk": "ACTIVO",
             "gsi1sk": ts,
         }
-        _cliente().transact_write_items(
-            TransactItems=[
-                {"Put": {"TableName": config.TABLA, "Item": item,
-                         "ConditionExpression": "attribute_not_exists(pk)"}},
-                _incremento_metrica(tramite_id, "iniciados"),
-            ]
-        )
+        transacciones = [
+            {"Put": {"TableName": config.TABLA, "Item": item,
+                     "ConditionExpression": "attribute_not_exists(pk)"}}
+        ]
+        metrica = self._incrementar_metrica(tramite_id, "iniciados")
+        if metrica:
+            transacciones.append(metrica)
+        _cliente().transact_write_items(TransactItems=transacciones)
         self.registrar_evento(exp_id, "creado", {"tramiteId": tramite_id})
         return item
 
@@ -185,7 +186,9 @@ class Repo:
         ]
         metrica = METRICA_POR_ESTADO.get(nuevo_e)
         if metrica:
-            items.append(_incremento_metrica(tramite_id, metrica))
+            incremento = self._incrementar_metrica(tramite_id, metrica)
+            if incremento:
+                items.append(incremento)
         try:
             _cliente().transact_write_items(TransactItems=items)
         except ClientError as e:
@@ -193,6 +196,11 @@ class Repo:
                 raise TransicionInvalida(f"Transicion a {nuevo_e.value} no permitida") from e
             raise
         self.registrar_evento(exp_id, "estado", {"nuevo": nuevo_e.value})
+
+    def _incrementar_metrica(self, tramite_id: str, metrica: str) -> dict[str, Any] | None:
+        if self.user_id in config.USUARIOS_PRUEBA:
+            return None
+        return _incremento_metrica(tramite_id, metrica)
 
     def tocar(self, exp_id: str) -> None:
         """Registra actividad; solo mueve el indice de inactividad si el expediente sigue activo."""
@@ -331,6 +339,16 @@ class Repo:
             }
         )
         return prop_id
+
+    def obtener_propuesta(self, prop_id: str) -> dict[str, Any]:
+        r = _tabla().get_item(
+            Key={"pk": self.pk, "sk": f"PROP#{prop_id}"},
+            ConsistentRead=True,
+        )
+        item = r.get("Item")
+        if not item or item.get("estado") != "PENDIENTE":
+            raise NoEncontrado(prop_id)
+        return _limpiar(item)
 
     def tomar_propuesta(self, prop_id: str) -> dict[str, Any]:
         """Marca la propuesta como usada y la devuelve; falla si ya se uso o no existe."""

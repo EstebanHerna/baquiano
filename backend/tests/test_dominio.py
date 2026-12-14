@@ -116,6 +116,30 @@ def test_guardrail_no_anonimiza_la_salida(monkeypatch):
     assert r.anonimizado and "{PHONE}" in r.texto
 
 
+def test_guardrail_registra_politica_sin_registrar_contenido(monkeypatch, caplog):
+    import logging
+    from baquiano.services import guardrail
+
+    monkeypatch.setattr(guardrail.config, "GUARDRAIL_ID", "g")
+
+    class Falso:
+        def apply_guardrail(self, **_):
+            return {
+                "action": "GUARDRAIL_INTERVENED",
+                "outputs": [],
+                "assessments": [{"contentPolicy": {"filters": [{"type": "PROMPT_ATTACK", "action": "BLOCKED"}]}}],
+            }
+
+    monkeypatch.setattr(guardrail, "_bedrock", lambda: Falso())
+    texto = "contenido privado de la persona"
+    with caplog.at_level(logging.WARNING, logger=guardrail.__name__):
+        resultado = guardrail.aplicar(texto, "INPUT")
+
+    assert resultado.bloqueado
+    assert "contentPolicy.filters" in caplog.text
+    assert texto not in caplog.text
+
+
 def test_herramientas_segun_modo():
     from baquiano.agent.herramientas import Contexto, construir
     nombres = lambda h: {getattr(t, "tool_name", getattr(t, "__name__", "")) for t in h}

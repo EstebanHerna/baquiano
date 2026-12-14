@@ -23,6 +23,7 @@ export default function TarjetaPropuesta({ propuesta, expId }: { propuesta: Prop
   const [estado, setEstado] = useState<"pendiente" | "formulario" | "enviando" | "hecho">("pendiente");
   const [error, setError] = useState("");
   const [url, setUrl] = useState<string | null>(null);
+  const [correoConfigurado, setCorreoConfigurado] = useState<boolean | null>(null);
   const [datos, setDatos] = useState({ nombre: "", cedula: "", ciudad: "", direccion: "", correo: "", telefono: "" });
   const Icono = ICONOS[propuesta.accion];
 
@@ -39,6 +40,7 @@ export default function TarjetaPropuesta({ propuesta, expId }: { propuesta: Prop
       const r = await confirmar(expId, propuesta.propId, propuesta.accion === "peticion" ? datos : undefined);
       if (r.ics) descargarIcs(r.ics);
       if (r.url) setUrl(r.url);
+      if (propuesta.accion === "recordatorio") setCorreoConfigurado(r.correoConfigurado ?? null);
       setEstado("hecho");
     } catch (err) {
       setError((err as Error).message);
@@ -66,7 +68,15 @@ export default function TarjetaPropuesta({ propuesta, expId }: { propuesta: Prop
           {url && (
             <a href={url} target="_blank" rel="noreferrer" className="enlace">Abrir el PDF</a>
           )}
-          {propuesta.accion === "recordatorio" && " Te avisaremos por correo y se descargó el evento para tu calendario."}
+          {propuesta.accion === "recordatorio" && (
+            <span>
+              {correoConfigurado === true
+                ? " El aviso quedó programado; el envío por correo depende de la autorización y entregabilidad de SES. También se descargó el evento para tu calendario."
+                : correoConfigurado === false
+                  ? " El aviso quedó programado y se descargó el evento para tu calendario. No hay remitente o dirección de correo configurados para este aviso."
+                  : " El aviso quedó programado y se descargó el evento para tu calendario. No se pudo confirmar si el correo está configurado."}
+            </span>
+          )}
         </p>
       ) : estado === "formulario" || (estado === "enviando" && propuesta.accion === "peticion") ? (
         <form className="formulario formulario-compacto" onSubmit={ejecutar}>

@@ -10,12 +10,22 @@ import json
 import re
 import uuid
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import boto3
 
 from baquiano import config
 
 _cliente = None
+_BOGOTA = ZoneInfo("America/Bogota")
+
+
+def hora_bogota_futura(cuando: datetime) -> datetime:
+    """Normaliza una fecha a hora local de Bogota y rechaza horas vencidas."""
+    local = cuando.replace(tzinfo=_BOGOTA) if cuando.tzinfo is None else cuando.astimezone(_BOGOTA)
+    if local <= datetime.now(_BOGOTA):
+        raise ValueError("La fecha y hora del aviso debe estar en el futuro, según la hora de Bogotá.")
+    return local.replace(tzinfo=None)
 
 
 def scheduler():
@@ -27,6 +37,7 @@ def scheduler():
 
 def programar(user_id: str, exp_id: str, cuando: datetime, motivo: str) -> str:
     """`cuando` es una hora local de Bogota sin zona."""
+    cuando = hora_bogota_futura(cuando)
     nombre = f"rec-{exp_id}-{uuid.uuid4().hex[:8]}"
     motivo_limpio = re.sub(r"[^\w\s,.:;()\-áéíóúñÁÉÍÓÚÑ]", "", motivo)[:120]
     scheduler().create_schedule(

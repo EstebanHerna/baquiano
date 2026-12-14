@@ -19,7 +19,8 @@ MODELOS = ["amazon.nova-lite-v1:0", "amazon.nova-pro-v1:0"]
 class BackendStack(Stack):
     def __init__(
         self, scope: Construct, id: str, *, datos: DatosStack, origenes: list[str],
-        remitente: str, url_app: str, modelo_vision: str = "amazon.nova-pro-v1:0",
+        remitente: str, url_app: str, usuarios_prueba: list[str] | None = None,
+        modelo_vision: str = "amazon.nova-pro-v1:0",
         google_client_id: str = "", dominio_cognito: str = "", **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
@@ -63,7 +64,7 @@ class BackendStack(Stack):
                 filters_config=[
                     bedrock.CfnGuardrail.ContentFilterConfigProperty(type=t, input_strength="HIGH", output_strength="HIGH")
                     for t in ("HATE", "INSULTS", "SEXUAL", "VIOLENCE", "MISCONDUCT")
-                ] + [bedrock.CfnGuardrail.ContentFilterConfigProperty(type="PROMPT_ATTACK", input_strength="HIGH", output_strength="NONE")]
+                ] + [bedrock.CfnGuardrail.ContentFilterConfigProperty(type="PROMPT_ATTACK", input_strength="MEDIUM", output_strength="NONE")]
             ),
         )
         version = bedrock.CfnGuardrailVersion(self, "GuardrailVersion", guardrail_identifier=guardrail.attr_guardrail_id)
@@ -154,6 +155,7 @@ class BackendStack(Stack):
             "MODELO_VISION": modelo_vision,
             "REMITENTE": remitente,
             "URL_APP": url_app,
+            "USUARIOS_PRUEBA": ",".join(usuarios_prueba or []),
             "ORIGEN_PERMITIDO": ",".join(origenes),
             "POWERTOOLS_SERVICE_NAME": "baquiano",
         }

@@ -42,7 +42,7 @@ function FilaRequisito({ req, expId, alCambiar }: { req: Requisito; expId: strin
               id={`archivo-${req.reqId}`} onChange={(e) => subir(e.target.files?.[0])} />
             <label htmlFor={`archivo-${req.reqId}`} className="boton boton-secundario boton-pequeno" aria-busy={revisando}>
               <Camera aria-hidden="true" size={20} />
-              {revisando ? "Revisando tu documento…" : "Tomar o subir foto"}
+              {revisando ? "Subiendo y revisando…" : "Tomar o subir foto"}
             </label>
           </>
         )}
