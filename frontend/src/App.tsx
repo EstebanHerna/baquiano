@@ -126,7 +126,11 @@ export default function App() {
         </nav>
       </header>
 
-      <main id="principal" tabIndex={-1} className={vista.nombre === "conversar" ? "principal principal-chat" : "principal"}>
+      <main
+        id="principal"
+        tabIndex={-1}
+        className={`principal${vista.nombre === "conversar" ? " principal-chat" : ""}${vista.nombre === "acceso" ? " principal-acceso" : ""}`}
+      >
         {vista.nombre === "inicio" && <Inicio ir={ir} />}
         {vista.nombre === "acceso" && <Acceso alEntrar={alEntrar} />}
         {vista.nombre === "conversar" && (
