@@ -4,6 +4,8 @@ Agente que acompaña a una persona hasta terminar un trámite del Estado colombi
 
 Hackathon AWS desde Cero (Código Facilito), Reto 3: Impacto Social. Equipo Los Ki(e)roamigos.
 
+Demo en línea: https://main.d22ajw6o20tirs.amplifyapp.com (el chat funciona sin cuenta; para expediente, documentos y recordatorios crea una cuenta con correo o entra con Google). Usa solo datos de prueba.
+
 ## Arquitectura
 
 Todo vive en `us-east-2` (región del proyecto). Solo la llamada a Amazon Nova va al endpoint de Bedrock en `us-east-1`.
@@ -14,7 +16,7 @@ Todo vive en `us-east-2` (región del proyecto). Solo la llamada a Amazon Nova v
 | Acceso | Amazon Cognito (Essentials): registro y acceso con correo y contraseña; Google es opcional |
 | API | Amazon API Gateway REST + autorizador Cognito para rutas privadas + límites de tasa |
 | Asistente | AWS Lambda (Python 3.12, arm64) + Strands Agents + Amazon Bedrock Nova Lite |
-| Revisión de fotos y documentos | AWS Lambda + Amazon Bedrock Nova Pro |
+| Revisión de fotos y documentos | AWS Lambda + Amazon Bedrock Nova (Lite en el demo; Pro configurable) |
 | Protección de datos | Amazon Bedrock Guardrails (ApplyGuardrail en entrada y salida) |
 | Expedientes y métricas | Amazon DynamoDB (tabla única, TTL) |
 | Documentos y audio | Amazon S3 (fotos se borran al revisarlas; reglas de 24 h y 30 días) |
@@ -23,7 +25,7 @@ Todo vive en `us-east-2` (región del proyecto). Solo la llamada a Amazon Nova v
 | Operación | Amazon CloudWatch, AWS X-Ray, AWS Budgets, AWS Secrets Manager |
 | Infraestructura | AWS CDK (Python) |
 
-El asistente de conversación usa Nova Lite. La revisión de imágenes y documentos usa Nova Pro. El inicio de sesión normal se hace con contraseña; Cognito envía un código para confirmar el correo al registrarse. El código de acceso por correo y los correos de recordatorio requieren configurar SES y su remitente; el modo Google también requiere configuración propia.
+El asistente de conversación usa Nova Lite. La revisión de imágenes y documentos usa el modelo de `modeloVision`: en el demo es Nova Lite porque Nova Pro quedó pendiente de la verificación de la cuenta; se cambia con `-ModeloVision amazon.nova-pro-v1:0` sin tocar código. El inicio de sesión normal se hace con contraseña; Cognito envía un código para confirmar el correo al registrarse. El código de acceso por correo y los correos de recordatorio requieren configurar SES y su remitente; el modo Google también requiere configuración propia.
 
 Diagrama y descripción de la arquitectura construida: [docs/propuesta-tecnica.md](./docs/propuesta-tecnica.md).
 
@@ -36,6 +38,7 @@ infra/        CDK: BaquianoDatos, BaquianoBackend, BaquianoObservabilidad
 scripts/      construir_capa.py, cargar_catalogo.py
 frontend/     aplicación web React + Vite
 docs/         propuesta técnica y diagrama de arquitectura
+video/        guion del video e intro animada (intro.py)
 ```
 
 ## Despliegue
